@@ -1,0 +1,43 @@
+@model IEnumerable<Reservas.Domain.Entities.Habitacion>
+@{
+    ViewData["Title"] = "Habitaciones";
+}
+
+<h1 class="fodun-title">Habitaciones</h1>
+<div class="fodun-panel">
+    <div class="mb-3">
+        <a class="fodun-btn" asp-action="Create">Nueva habitación</a>
+    </div>
+    <table class="fodun-table">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>SitioId</th>
+                <th>TipoId</th>
+                <th>Capacidad</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Codigo</td>
+                <td>@item.SitioId</td>
+                <td>@item.TipoAlojamientoId</td>
+                <td>@item.Capacidad</td>
+                <td>@(item.Activo ? "Sí" : "No")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.HabitacionId">Editar</a>
+                    <form asp-action="Delete" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.HabitacionId" />
+                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('¿Eliminar habitación?');">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

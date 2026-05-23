@@ -1,0 +1,55 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sistema de Reservas</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="fodun-body">
+    <div class="fodun-page">
+        <header class="fodun-header">
+            <div class="fodun-brand-wrap">
+                <div class="fodun-brand-left">
+                    <div class="fodun-logo-mark">F</div>
+                    <div class="fodun-logo-text">FODUN</div>
+                </div>
+                <div class="fodun-brand-right">
+                    <div class="fodun-brand-title">SISTEMA DE RESERVAS</div>
+                    <div class="fodun-brand-subtitle">Sedes Recreativas y Apartamentos</div>
+                    <div class="fodun-brand-meta">
+                        <span class="fodun-brand-chip">Prueba tecnica</span>
+                        <span class="fodun-brand-signature">Jose Armando Rodriguez</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="fodun-nav">
+                <a asp-controller="Home" asp-action="Index">Sedes Recreativas y Apartamentos</a>
+                <a asp-controller="Reservas" asp-action="MisReservas">Mis Reservas</a>
+                <a asp-controller="Perfil" asp-action="Index">Actualizar Datos</a>
+                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Administrador"))
+                {
+                    <a asp-controller="Admin" asp-action="Index">Administracion</a>
+                }
+                <partial name="_LoginPartial" />
+            </nav>
+        </header>
+
+        <main class="fodun-main">
+            @RenderBody()
+        </main>
+
+        <footer class="fodun-footer">
+            <span>FODUN - Fondo de Docentes Universidad Nacional - Derechos Reservados © 2026</span>
+            <span class="fodun-footer-sep">|</span>
+            <span>Prueba tecnica - Jose Armando Rodriguez</span>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

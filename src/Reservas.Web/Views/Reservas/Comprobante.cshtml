@@ -1,0 +1,46 @@
+@model Reservas.Web.ViewModels.Reservas.ComprobanteReservaViewModel
+@{
+    ViewData["Title"] = "Comprobante";
+}
+
+<h1 class="fodun-title">Comprobante de Pago</h1>
+<div class="fodun-tab-strip">
+    <div class="fodun-tab">Mis Reservas</div>
+    <div class="fodun-tab active">Comprobante</div>
+</div>
+
+<div class="fodun-panel">
+    <div class="fodun-payment-header">
+        <div>
+            <div class="fodun-card-title mb-1">Reserva #@Model.ReservaId</div>
+            <div class="small text-muted">Referencia: @Model.ReferenciaPago</div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="DescargarComprobanteHtml" asp-route-id="@Model.ReservaId" class="fodun-btn">Descargar HTML</a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir / PDF</button>
+            <a asp-action="MisReservas" class="btn btn-outline-secondary">Volver</a>
+        </div>
+    </div>
+
+    <div class="fodun-payment-amount mt-3">
+        <span>Valor total pagado</span>
+        <strong>@Model.ValorTotal.ToString("C")</strong>
+    </div>
+
+    <table class="fodun-table mt-3">
+        <tbody>
+            <tr><th>Estado</th><td><span class="status-pill ok">@Model.EstadoPago</span></td></tr>
+            <tr><th>Usuario</th><td>@Model.UsuarioNombre</td></tr>
+            <tr><th>Documento</th><td>@Model.UsuarioDocumento</td></tr>
+            <tr><th>Sede</th><td>@Model.Sitio</td></tr>
+            <tr><th>Fecha de reserva</th><td>@Model.FechaCreacion.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</td></tr>
+            <tr><th>Fecha de pago</th><td>@Model.FechaPago?.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</td></tr>
+            <tr><th>Fecha llegada</th><td>@Model.FechaIngreso.ToString("dd-MM-yyyy")</td></tr>
+            <tr><th>Fecha salida</th><td>@Model.FechaSalida.ToString("dd-MM-yyyy")</td></tr>
+            <tr><th>Personas</th><td>@Model.NumeroPersonas</td></tr>
+            <tr><th>Habitaciones</th><td>@Model.NumeroHabitaciones</td></tr>
+            <tr><th>Metodo de pago</th><td>@Model.MetodoPago</td></tr>
+            <tr><th>Observacion</th><td>@Model.ObservacionPago</td></tr>
+        </tbody>
+    </table>
+</div>

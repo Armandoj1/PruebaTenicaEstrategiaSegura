@@ -1,0 +1,30 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Reservas.Domain.Auth
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = string.IsNullOrWhiteSpace(currentUser?.NombreCompleto)
+        ? User.Identity?.Name
+        : currentUser!.NombreCompleto;
+    var isAdmin = User.IsInRole("Administrador");
+
+    <span class="welcome">
+        <span>Bienvenido, @displayName</span>
+        @if (isAdmin)
+        {
+            <span class="role-badge">Administrador</span>
+        }
+    </span>
+    <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="logout-btn">Cerrar Sesión</button>
+    </form>
+}
+else
+{
+    <a asp-controller="Auth" asp-action="Register">Registro</a>
+    <a asp-controller="Auth" asp-action="Login">Iniciar Sesión</a>
+}

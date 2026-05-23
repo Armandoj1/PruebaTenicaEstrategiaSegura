@@ -1,0 +1,114 @@
+﻿@model Reservas.Web.ViewModels.Auth.LoginViewModel
+@{
+    ViewData["Title"] = "Ingreso";
+}
+
+<div class="classic-login-shell">
+    <div class="classic-login-wrap">
+        <div class="classic-login-left">
+            @if (TempData["ok"] is not null)
+            {
+                <div class="alert alert-success">@TempData["ok"]</div>
+            }
+            @if (TempData["warn"] is not null)
+            {
+                <div class="alert alert-warning">@TempData["warn"]</div>
+            }
+            <div class="classic-login-intro">
+                <span class="fodun-section-tag">Acceso seguro</span>
+                <h2>Ingreso a la sucursal virtual de reservas</h2>
+                <p>El acceso usa documento y clave numérica con teclado dinámico en pantalla para mantener el flujo alineado con la referencia funcional.</p>
+            </div>
+            <a class="classic-drop classic-drop-link" asp-controller="Auth" asp-action="Register">Realizar registro de usuario</a>
+            <div class="classic-drop">Ingreso Sucursal Virtual</div>
+            <p class="classic-help">Digite su Clave a través del teclado dinámico que se encuentra en la pantalla.</p>
+
+            <form id="loginForm" asp-action="Login" method="post" class="classic-form" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="classic-row">
+                    <label asp-for="NumeroDocumento"></label>
+                    <input asp-for="NumeroDocumento" id="numeroDocumento" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" autocomplete="username" readonly />
+                </div>
+                <div class="classic-row">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password" id="clave" inputmode="numeric" pattern="[0-9]*" minlength="4" autocomplete="current-password" readonly />
+                </div>
+                <div class="classic-kb" id="kb">
+                    <button type="button" data-key="2">2</button><button type="button" data-key="5">5</button><button type="button" data-key="0">0</button>
+                    <button type="button" data-key="6">6</button><button type="button" data-key="9">9</button><button type="button" data-key="1">1</button>
+                    <button type="button" data-key="8">8</button><button type="button" data-key="3">3</button><button type="button" data-key="7">7</button>
+                    <button type="button" data-key="4">4</button><button type="submit">Aceptar</button><button type="button" data-action="clear">Limpiar</button>
+                </div>
+                <div class="classic-links">
+                    <a class="classic-register-link" asp-controller="Auth" asp-action="Register">Crear una cuenta</a>
+                    <a asp-controller="Auth" asp-action="ForgotPassword">¿Olvidó su clave?</a>
+                    <a asp-controller="Auth" asp-action="ChangePassword">¿Desea cambiar su clave?</a>
+                    <a asp-controller="Auth" asp-action="ResendActivationCode">¿Desea reenviar su código de activación?</a>
+                    <a asp-controller="Auth" asp-action="ActivateAccount">¿Ya tiene código? Activar cuenta</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="classic-login-right">
+            <img src="~/img/hero-login.svg" alt="Familia FODUN" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+  const docInput = document.getElementById('numeroDocumento');
+  const passInput = document.getElementById('clave');
+  const form = document.getElementById('loginForm');
+  const keyboard = document.getElementById('kb');
+  if (!docInput || !passInput || !form || !keyboard) return;
+
+  function sanitizeDigits(el) {
+    const max = Number(el.getAttribute('maxlength') || '0');
+    let value = (el.value || '').replace(/\D/g, '');
+    if (max > 0) value = value.slice(0, max);
+    el.value = value;
+  }
+
+  function blockKeyboardInput(e) {
+    e.preventDefault();
+  }
+
+  [docInput, passInput].forEach((el) => {
+    el.addEventListener('keydown', blockKeyboardInput);
+    el.addEventListener('keypress', blockKeyboardInput);
+    el.addEventListener('paste', blockKeyboardInput);
+    el.addEventListener('drop', blockKeyboardInput);
+    el.addEventListener('input', () => sanitizeDigits(el));
+  });
+
+  let active = docInput;
+  docInput.addEventListener('focus', () => active = docInput);
+  passInput.addEventListener('focus', () => active = passInput);
+
+  keyboard.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+
+    const key = btn.getAttribute('data-key');
+    const action = btn.getAttribute('data-action');
+
+    if (key) {
+      active.value = (active.value || '') + key;
+      active.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+
+    if (action === 'clear') {
+      active.value = '';
+      active.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+})();
+</script>
+}
+
+
+

@@ -1,0 +1,57 @@
+﻿@model Reservas.Web.ViewModels.Auth.ActivateAccountViewModel
+@{
+    ViewData["Title"] = "Activar cuenta";
+}
+
+<div class="modern-auth-shell">
+    <div class="modern-auth-card">
+        <div class="modern-logo">FODUN</div>
+        <div class="modern-sep"><span>Activacion de cuenta</span></div>
+
+        @if (TempData["ok"] is not null)
+        {
+            <div class="alert alert-success">@TempData["ok"]</div>
+        }
+        @if (TempData["warn"] is not null)
+        {
+            <div class="alert alert-warning">@TempData["warn"]</div>
+        }
+
+        <form asp-action="ActivateAccount" method="post" class="modern-auth-form" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <label asp-for="NumeroDocumento"></label>
+            <input asp-for="NumeroDocumento" id="docInput" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" required />
+            <span asp-validation-for="NumeroDocumento" class="text-danger"></span>
+
+            <label asp-for="CodigoActivacion"></label>
+            <input asp-for="CodigoActivacion" id="codeInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required />
+            <span asp-validation-for="CodigoActivacion" class="text-danger"></span>
+
+            <button class="modern-primary" type="submit">Activar cuenta</button>
+
+            <div class="modern-auth-links">
+                <a asp-action="ResendActivationCode" asp-route-numeroDocumento="@Model.NumeroDocumento" class="modern-back">Reenviar codigo</a>
+                <a asp-action="Login" class="modern-back">Volver</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+      (() => {
+        const fields = [document.getElementById('docInput'), document.getElementById('codeInput')].filter(Boolean);
+        fields.forEach((el) => {
+          el.addEventListener('input', () => {
+            const max = Number(el.getAttribute('maxlength') || '0');
+            let value = (el.value || '').replace(/\D/g, '');
+            if (max > 0) value = value.slice(0, max);
+            el.value = value;
+          });
+        });
+      })();
+    </script>
+}

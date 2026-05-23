@@ -1,0 +1,41 @@
+@model IEnumerable<Reservas.Domain.Entities.Temporada>
+@{
+    ViewData["Title"] = "Temporadas";
+}
+
+<h1 class="fodun-title">Temporadas</h1>
+<div class="fodun-panel">
+    <div class="mb-3">
+        <a class="fodun-btn" asp-action="Create">Nueva temporada</a>
+    </div>
+    <table class="fodun-table">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Fecha inicio</th>
+                <th>Fecha fin</th>
+                <th>Multiplicador</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Nombre</td>
+                <td>@item.FechaInicio.ToString("dd-MM-yyyy")</td>
+                <td>@item.FechaFin.ToString("dd-MM-yyyy")</td>
+                <td>@item.Multiplicador</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.TemporadaId">Editar</a>
+                    <form asp-action="Delete" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.TemporadaId" />
+                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('¿Eliminar temporada?');">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,440 @@
+@model Reservas.Web.ViewModels.Reservas.ReservaConsultaViewModel
+@using Reservas.Application.Models
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Reservas";
+    var disponibilidad = (ViewBag.Disponibilidad as IEnumerable<DisponibilidadDto>)?.ToList();
+    var sedeConsultada = disponibilidad?.FirstOrDefault()?.Sitio;
+    var tipoConsultado = disponibilidad?.FirstOrDefault()?.TipoAlojamiento;
+    var capacidadSeleccionada = ViewBag.CapacidadSeleccionada as int? ?? 0;
+    var sitiosTipoJson = ViewBag.SitiosTipoJson as string ?? "{}";
+    var sitiosCapacidadJson = ViewBag.SitiosCapacidadJson as string ?? "{}";
+}
+
+<h1 class="fodun-title">Sedes Recreativas y Apartamentos</h1>
+<div class="fodun-tab-strip">
+    <div class="fodun-tab">Sedes Recreativas y Apartamentos</div>
+    <div class="fodun-tab active">Seleccione sus Fechas</div>
+</div>
+
+<section class="fodun-home-hero fodun-home-hero-compact">
+    <div class="fodun-home-copy">
+        <span class="fodun-section-tag">Motor de consulta</span>
+        <h2>Define fechas, ocupación y sede para obtener disponibilidad y total estimado.</h2>
+        <p>La tarifa se recalcula sobre la misma selección y el panel lateral refleja capacidad física, noches, adicionales y servicios complementarios.</p>
+    </div>
+</section>
+
+<div class="fodun-panel">
+    <form asp-action="Consultar" method="post" class="fodun-form" id="formConsultar">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="fodun-filters-top">
+            <div>
+                <label asp-for="FechaIngreso">Fecha de Llegada</label>
+                <input asp-for="FechaIngreso" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                <span asp-validation-for="FechaIngreso" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="FechaSalida">Fecha de Salida</label>
+                <input asp-for="FechaSalida" type="date" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" class="form-control" />
+                <span asp-validation-for="FechaSalida" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="NumeroPersonas">Personas</label>
+                <input asp-for="NumeroPersonas" type="number" min="1" max="46" class="form-control" />
+                <span asp-validation-for="NumeroPersonas" class="text-danger"></span>
+                <div id="alertaPersonasAdicionales" class="text-danger small mt-1" style="display:none;"></div>
+            </div>
+            <div>
+                <label asp-for="NumeroHabitaciones">Habitaciones</label>
+                <input asp-for="NumeroHabitaciones" type="number" min="1" max="20" class="form-control" />
+                <span asp-validation-for="NumeroHabitaciones" class="text-danger"></span>
+            </div>
+            <div>
+                <label asp-for="SitioId">Sede</label>
+                <select asp-for="SitioId" asp-items="ViewBag.Sitios" class="form-select"></select>
+            </div>
+            <div>
+                <label asp-for="TemporadaId">Temporada</label>
+                <select asp-for="TemporadaId" asp-items="ViewBag.Temporadas" class="form-select"></select>
+            </div>
+            <div>
+                <label asp-for="TipoAlojamientoId">Tipo de Alojamiento</label>
+                <select asp-for="TipoAlojamientoId" asp-items="ViewBag.TiposAlojamiento" class="form-select"></select>
+            </div>
+            <div>
+                <label asp-for="AcompanantesVisitaDia">Acompanantes visita dia (0 a 10)</label>
+                <input asp-for="AcompanantesVisitaDia" type="number" min="0" max="10" class="form-control" />
+                <span asp-validation-for="AcompanantesVisitaDia" class="text-danger"></span>
+            </div>
+            <div class="fodun-filter-check">
+                <input asp-for="IncluyeLavanderia" class="form-check-input" type="checkbox" />
+                <label asp-for="IncluyeLavanderia" class="form-check-label">Incluir lavanderia (si aplica)</label>
+            </div>
+            <div class="fodun-filter-actions">
+                <button class="fodun-btn" type="submit">Consultar</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="fodun-grid-results">
+        <div>
+            <div class="fodun-card-title">Detalle de la Sede</div>
+            <div class="fodun-media-card">
+                <img src="https://picsum.photos/seed/sede/840/330" alt="Sede" class="img-fluid" />
+                <div class="fodun-media-copy">
+                    <strong>Vista de referencia</strong>
+                    <p>Esta sección concentra la imagen principal y el contexto de la sede seleccionada para mantener la consulta y la reserva en una misma pantalla.</p>
+                </div>
+            </div>
+
+            @if (disponibilidad != null)
+            {
+                <div class="fodun-card-title mt-3">Habitaciones disponibles en la sede seleccionada</div>
+                @if (disponibilidad.Count == 0)
+                {
+                    <div class="fodun-empty-state">No hay unidades disponibles para los criterios consultados.</div>
+                }
+                else
+                {
+                    var capacidadTotal = disponibilidad.Sum(x => x.Capacidad);
+                    <div class="fodun-selected-context">
+                        <div><strong>Sede consultada:</strong> @sedeConsultada</div>
+                        <div><strong>Tipo consultado:</strong> @tipoConsultado</div>
+                    </div>
+                    <div class="fodun-availability-summary">
+                        <span><strong>@disponibilidad.Count</strong> unidades disponibles</span>
+                        <span><strong>@capacidadTotal</strong> cupos potenciales</span>
+                    </div>
+
+                    <div class="fodun-table-wrap">
+                        <table class="fodun-table fodun-table-availability">
+                            <thead>
+                                <tr>
+                                    <th>Habitacion</th>
+                                    <th>Tipo</th>
+                                    <th>Capacidad</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in disponibilidad.OrderBy(x => x.CodigoHabitacion))
+                            {
+                                <tr>
+                                    <td class="cell-code">@item.CodigoHabitacion</td>
+                                    <td>@item.TipoAlojamiento</td>
+                                    <td>@item.Capacidad</td>
+                                    <td><span class="status-pill ok">DISPONIBLE</span></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+        </div>
+
+        @if (ViewBag.Calculo != null)
+        {
+            <div class="fodun-total-card">
+                <div class="fodun-card-title">Total Reserva</div>
+                <div class="fodun-payment-amount">
+                    <span>Valor total estimado</span>
+                    <strong id="totalValorTotal">@ViewBag.Calculo.ValorTotal.ToString("C")</strong>
+                </div>
+                <div class="fodun-total-metrics">
+                    <div><span>Noches</span><strong id="totalNoches">@ViewBag.Calculo.Noches</strong></div>
+                    <div><span>Valor por noche</span><strong id="totalValorNoche">@ViewBag.Calculo.ValorNocheUnitario.ToString("C")</strong></div>
+                    <div><span>Capacidad seleccionada</span><strong id="totalCapacidadSeleccionada">@capacidadSeleccionada</strong></div>
+                </div>
+                <div class="fodun-extra-charge" id="totalAdicionales" style="display:@(ViewBag.Calculo.PersonasAdicionales > 0 ? "block" : "none")">
+                    Regla tarifaria: base incluida <span id="totalPersonasIncluidas">@ViewBag.Calculo.PersonasIncluidas</span> persona(s). Adicionales: <strong id="totalPersonasAdicionales">@ViewBag.Calculo.PersonasAdicionales</strong> -> <span class="fodun-highlight" id="totalSubtotalAdicionales">@ViewBag.Calculo.SubtotalPersonasAdicionales.ToString("C")</span>
+                </div>
+                <div id="totalLavanderiaRow" style="display:@(ViewBag.Calculo.SubtotalLavanderia > 0 ? "block" : "none")">Lavanderia: <span class="fodun-highlight" id="totalLavanderia">@ViewBag.Calculo.SubtotalLavanderia.ToString("C")</span></div>
+                <div id="totalVisitaDiaRow" style="display:@(ViewBag.Calculo.SubtotalVisitaDia > 0 ? "block" : "none")">Visita dia: <span class="fodun-highlight" id="totalVisitaDia">@ViewBag.Calculo.SubtotalVisitaDia.ToString("C")</span></div>
+
+                <form asp-action="CrearReserva" method="post" class="mt-2" id="formReservar">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="FechaIngreso" id="reservaFechaIngreso" />
+                    <input type="hidden" asp-for="FechaSalida" id="reservaFechaSalida" />
+                    <input type="hidden" asp-for="NumeroPersonas" id="reservaNumeroPersonas" />
+                    <input type="hidden" asp-for="NumeroHabitaciones" id="reservaNumeroHabitaciones" />
+                    <input type="hidden" asp-for="SitioId" id="reservaSitioId" />
+                    <input type="hidden" asp-for="TemporadaId" id="reservaTemporadaId" />
+                    <input type="hidden" asp-for="TipoAlojamientoId" id="reservaTipoAlojamientoId" />
+                    <input type="hidden" asp-for="IncluyeLavanderia" id="reservaIncluyeLavanderia" />
+                    <input type="hidden" asp-for="AcompanantesVisitaDia" id="reservaAcompanantesVisitaDia" />
+
+                    <label asp-for="HabitacionesSeleccionadasIds" class="mt-2">Habitaciones a reservar</label>
+                    <select asp-for="HabitacionesSeleccionadasIds" class="form-select" multiple size="6" id="HabitacionesSeleccionadasIds">
+                        @if (disponibilidad != null)
+                        {
+                            @foreach (var h in disponibilidad.OrderBy(x => x.CodigoHabitacion))
+                            {
+                                <option value="@h.HabitacionId" data-capacidad="@h.Capacidad">@h.CodigoHabitacion - Capacidad @h.Capacidad</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="HabitacionesSeleccionadasIds" class="text-danger"></span>
+                    <div id="alertaCapacidadHabitacion" class="text-danger small mt-1" style="display:none;"></div>
+
+                    <div id="reservaReconsultaMsg" class="text-danger small mt-2" style="display:none;">
+                        Cambiaste criterios despues de consultar. Presiona <strong>Consultar</strong> de nuevo antes de reservar.
+                    </div>
+                    <button class="fodun-btn" type="submit" id="btnReservar">Reservar</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const sitiosTipo = @Html.Raw(sitiosTipoJson);
+            const sitiosCapacidad = @Html.Raw(sitiosCapacidadJson);
+            const ingreso = document.getElementById("FechaIngreso");
+            const salida = document.getElementById("FechaSalida");
+            const personas = document.getElementById("NumeroPersonas");
+            const habitaciones = document.getElementById("NumeroHabitaciones");
+            const sede = document.getElementById("SitioId");
+            const temporada = document.getElementById("TemporadaId");
+            const tipo = document.getElementById("TipoAlojamientoId");
+            const incluyeLavanderia = document.getElementById("IncluyeLavanderia");
+            const acompanantes = document.getElementById("AcompanantesVisitaDia");
+            const alerta = document.getElementById("alertaPersonasAdicionales");
+            const alertaCapacidad = document.getElementById("alertaCapacidadHabitacion");
+            const formReservar = document.getElementById("formReservar");
+            const btnReservar = document.getElementById("btnReservar");
+            const reconsultaMsg = document.getElementById("reservaReconsultaMsg");
+            const habitacionesSeleccionadas = document.getElementById("HabitacionesSeleccionadasIds");
+            let seleccionValida = true;
+            if (!ingreso || !salida) return;
+
+            const tipoSitioActual = () => (sitiosTipo?.[sede?.value ?? ""] ?? "");
+            const esSedeRecreativa = () => tipoSitioActual() === "SedeRecreativa";
+            const maxPersonasSitio = () => {
+                const raw = sitiosCapacidad?.[sede?.value ?? ""] ?? 46;
+                const parsed = parseInt(raw, 10);
+                return Number.isFinite(parsed) && parsed > 0 ? parsed : 46;
+            };
+
+            const sanitizeNumberInput = (input, min, max) => {
+                if (!input) return;
+                let value = parseInt(input.value || "0", 10);
+                if (!Number.isFinite(value)) value = min;
+                value = Math.max(min, Math.min(max, value));
+                input.value = value;
+                input.setAttribute("max", String(max));
+            };
+
+            const syncSalidaMin = () => {
+                if (!ingreso.value) return;
+                salida.min = ingreso.value;
+                if (salida.value && salida.value <= ingreso.value) {
+                    salida.value = ingreso.value;
+                }
+            };
+            ingreso.addEventListener("change", syncSalidaMin);
+            syncSalidaMin();
+
+            const syncAlertaAdicionales = () => {
+                if (!personas || !habitaciones || !alerta) return;
+                sanitizeNumberInput(personas, 1, maxPersonasSitio());
+                sanitizeNumberInput(habitaciones, 1, 20);
+                if (!esSedeRecreativa()) {
+                    alerta.style.display = "none";
+                    alerta.textContent = "";
+                    return;
+                }
+                const nPersonas = parseInt(personas.value || "0", 10);
+                const nHabitaciones = parseInt(habitaciones.value || "0", 10);
+                const cupoBase = Math.max(nHabitaciones, 1) * 4;
+                const adicionales = nPersonas - cupoBase;
+                if (adicionales > 0) {
+                    alerta.style.display = "block";
+                    alerta.textContent = `Regla tarifaria: la tarifa base cubre ${cupoBase} persona(s). Se cobraran ${adicionales} persona(s) adicional(es) por noche.`;
+                } else {
+                    alerta.style.display = "none";
+                    alerta.textContent = "";
+                }
+            };
+
+            const capacidadSeleccionada = () => {
+                if (!habitacionesSeleccionadas) return 0;
+                let total = 0;
+                Array.from(habitacionesSeleccionadas.selectedOptions).forEach((opt) => {
+                    total += parseInt(opt.getAttribute("data-capacidad") || "0", 10);
+                });
+                return total;
+            };
+
+            const syncAlertaCapacidad = () => {
+                if (!personas || !habitacionesSeleccionadas || !alertaCapacidad) return;
+                sanitizeNumberInput(personas, 1, maxPersonasSitio());
+                const nPersonas = parseInt(personas.value || "0", 10);
+                const cap = capacidadSeleccionada();
+                if (cap > 0 && nPersonas > cap) {
+                    alertaCapacidad.style.display = "block";
+                    alertaCapacidad.textContent = `Capacidad fisica insuficiente: seleccionaste ${cap} cupos para ${nPersonas} personas.`;
+                } else {
+                    alertaCapacidad.style.display = "none";
+                    alertaCapacidad.textContent = "";
+                }
+            };
+
+            let recalcTimer = null;
+            const programarRecalculo = () => {
+                if (!formReservar || !habitacionesSeleccionadas) return;
+                if (habitacionesSeleccionadas.selectedOptions.length === 0) return;
+                if (personas && !personas.checkValidity()) return;
+                if (habitaciones && !habitaciones.checkValidity()) return;
+                if (acompanantes && !acompanantes.checkValidity()) return;
+                if (recalcTimer) clearTimeout(recalcTimer);
+                recalcTimer = setTimeout(() => {
+                    void recalcularSeleccion();
+                }, 250);
+            };
+
+            const setText = (id, value) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value;
+            };
+
+            const setVisible = (id, visible) => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = visible ? "block" : "none";
+            };
+
+            const actualizarPanelTotal = (data) => {
+                setText("totalNoches", data.calculo.noches);
+                setText("totalValorNoche", data.calculo.valorNocheUnitario);
+                setText("totalCapacidadSeleccionada", data.capacidadSeleccionada);
+                setText("totalPersonasIncluidas", data.calculo.personasIncluidas);
+                setText("totalPersonasAdicionales", data.calculo.personasAdicionales);
+                setText("totalSubtotalAdicionales", data.calculo.subtotalPersonasAdicionales);
+                setText("totalLavanderia", data.calculo.subtotalLavanderia);
+                setText("totalVisitaDia", data.calculo.subtotalVisitaDia);
+                setText("totalValorTotal", data.calculo.valorTotal);
+                setVisible("totalAdicionales", data.calculo.personasAdicionales > 0);
+                setVisible("totalLavanderiaRow", data.calculo.subtotalLavanderia !== "$ 0,00" && data.calculo.subtotalLavanderia !== "$0.00");
+                setVisible("totalVisitaDiaRow", data.calculo.subtotalVisitaDia !== "$ 0,00" && data.calculo.subtotalVisitaDia !== "$0.00");
+
+                const tipoHidden = document.getElementById("reservaTipoAlojamientoId");
+                if (tipoHidden) tipoHidden.value = data.tipoAlojamientoId;
+            };
+
+            const recalcularSeleccion = async () => {
+                if (!formReservar || !habitacionesSeleccionadas) return;
+                syncReservaHiddenValues();
+
+                const formData = new FormData(formReservar);
+                const token = formReservar.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                const response = await fetch('@Url.Action("RecalcularSeleccion", "Reservas")', {
+                    method: "POST",
+                    headers: token ? { "RequestVerificationToken": token } : {},
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    seleccionValida = false;
+                    try {
+                        const errorData = await response.json();
+                        if (alertaCapacidad && errorData?.error) {
+                            alertaCapacidad.style.display = "block";
+                            alertaCapacidad.textContent = errorData.error;
+                        }
+                    } catch {
+                        // No-op
+                    }
+                    syncEstadoReserva();
+                    return;
+                }
+
+                const data = await response.json();
+                actualizarPanelTotal(data);
+                seleccionValida = data.puedeReservar;
+
+                if (alertaCapacidad) {
+                    if (!data.cantidadOk) {
+                        alertaCapacidad.style.display = "block";
+                        alertaCapacidad.textContent = `Seleccionaste ${data.cantidadSeleccionada} habitacion(es), pero la reserva requiere ${data.cantidadEsperada}.`;
+                    } else if (!data.capacidadOk) {
+                        alertaCapacidad.style.display = "block";
+                        alertaCapacidad.textContent = `Capacidad fisica insuficiente: seleccionaste ${data.capacidadSeleccionada} cupos para ${personas?.value ?? "0"} personas.`;
+                    } else {
+                        alertaCapacidad.style.display = "none";
+                        alertaCapacidad.textContent = "";
+                    }
+                }
+
+                syncEstadoReserva();
+            };
+
+            personas?.addEventListener("input", syncAlertaAdicionales);
+            habitaciones?.addEventListener("input", syncAlertaAdicionales);
+            sede?.addEventListener("change", syncAlertaAdicionales);
+            personas?.addEventListener("input", syncAlertaCapacidad);
+            habitacionesSeleccionadas?.addEventListener("change", () => {
+                syncAlertaCapacidad();
+                void recalcularSeleccion();
+            });
+            personas?.addEventListener("input", programarRecalculo);
+            habitaciones?.addEventListener("input", programarRecalculo);
+            acompanantes?.addEventListener("input", programarRecalculo);
+            incluyeLavanderia?.addEventListener("change", programarRecalculo);
+            ingreso?.addEventListener("change", programarRecalculo);
+            salida?.addEventListener("change", programarRecalculo);
+            sede?.addEventListener("change", programarRecalculo);
+            temporada?.addEventListener("change", programarRecalculo);
+            tipo?.addEventListener("change", programarRecalculo);
+            sede?.addEventListener("change", () => {
+                sanitizeNumberInput(personas, 1, maxPersonasSitio());
+                syncAlertaCapacidad();
+            });
+            sanitizeNumberInput(personas, 1, maxPersonasSitio());
+            sanitizeNumberInput(habitaciones, 1, 20);
+            syncAlertaAdicionales();
+            syncAlertaCapacidad();
+
+            const syncReservaHiddenValues = () => {
+                const set = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = val ?? "";
+                };
+                set("reservaFechaIngreso", ingreso?.value);
+                set("reservaFechaSalida", salida?.value);
+                set("reservaNumeroPersonas", personas?.value);
+                set("reservaNumeroHabitaciones", habitaciones?.value);
+                set("reservaSitioId", sede?.value);
+                set("reservaTemporadaId", temporada?.value);
+                set("reservaTipoAlojamientoId", tipo?.value);
+                set("reservaIncluyeLavanderia", incluyeLavanderia?.checked ? "true" : "false");
+                set("reservaAcompanantesVisitaDia", acompanantes?.value);
+            };
+
+            const syncEstadoReserva = () => {
+                if (!formReservar || !btnReservar || !reconsultaMsg) return;
+                btnReservar.disabled = !seleccionValida;
+                reconsultaMsg.style.display = "none";
+            };
+
+            [ingreso, salida, personas, habitaciones, sede, temporada, tipo, incluyeLavanderia, acompanantes].forEach((el) => {
+                el?.addEventListener("change", syncEstadoReserva);
+                el?.addEventListener("input", syncEstadoReserva);
+            });
+
+            formReservar?.addEventListener("submit", function (e) {
+                if (!seleccionValida) {
+                    e.preventDefault();
+                }
+                syncReservaHiddenValues();
+            });
+
+            syncEstadoReserva();
+        })();
+    </script>
+}
+

@@ -1,0 +1,37 @@
+@model Reservas.Domain.Entities.Habitacion
+@{
+    ViewData["Title"] = "Editar Habitación";
+}
+
+<h1 class="fodun-title">Editar Habitación</h1>
+<div class="fodun-panel">
+    <form asp-action="Edit" method="post" class="fodun-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="HabitacionId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <label asp-for="Codigo"></label>
+        <input asp-for="Codigo" class="form-control" />
+        <span asp-validation-for="Codigo" class="text-danger"></span>
+
+        <label asp-for="SitioId">Sitio</label>
+        <select asp-for="SitioId" asp-items="ViewBag.Sitios" class="form-select"></select>
+
+        <label asp-for="TipoAlojamientoId">Tipo Alojamiento</label>
+        <select asp-for="TipoAlojamientoId" asp-items="ViewBag.TiposAlojamiento" class="form-select"></select>
+
+        <label asp-for="Capacidad"></label>
+        <input asp-for="Capacidad" type="number" min="1" class="form-control" />
+
+        <label><input asp-for="Activo" /> Activo</label>
+
+        <div class="mt-3 d-flex gap-2">
+            <button class="fodun-btn" type="submit">Guardar cambios</button>
+            <a class="fodun-btn" asp-action="Index">Volver</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

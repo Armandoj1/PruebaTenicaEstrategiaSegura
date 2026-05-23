@@ -1,0 +1,37 @@
+@model IEnumerable<Reservas.Domain.Entities.Sitio>
+@{
+    ViewData["Title"] = "Sitios";
+}
+
+<h1 class="fodun-title">Sitios</h1>
+<div class="fodun-panel">
+    <div class="mb-3">
+        <a class="fodun-btn" asp-action="Create">Nuevo sitio</a>
+    </div>
+    <table class="fodun-table">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Ciudad</th>
+                <th>Tipo</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Nombre</td>
+                <td>@item.Ciudad</td>
+                <td>@item.TipoSitio</td>
+                <td>@(item.Activo ? "Si" : "No")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.SitioId">Editar</a>
+                    <a asp-action="Delete" asp-route-id="@item.SitioId" onclick="return confirm('Eliminar sitio?');">Eliminar</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

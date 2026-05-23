@@ -1,0 +1,276 @@
+@model Reservas.Web.ViewModels.Reservas.PagoReservaViewModel
+@{
+    ViewData["Title"] = "Pagar Reserva";
+    var usaWompi = Model.UsaPasarelaExterna;
+}
+
+<h1 class="fodun-title">Pago de Reserva</h1>
+<div class="fodun-tab-strip">
+    <div class="fodun-tab">Mis Reservas</div>
+    <div class="fodun-tab active">Pago en Linea</div>
+</div>
+
+<div class="fodun-panel">
+    @if (TempData["ok"] != null)
+    {
+        <div class="alert alert-success mb-3">@TempData["ok"]</div>
+    }
+    @if (TempData["warn"] != null)
+    {
+        <div class="alert alert-warning mb-3">@TempData["warn"]</div>
+    }
+    @if (TempData["error"] != null)
+    {
+        <div class="alert alert-danger mb-3">@TempData["error"]</div>
+    }
+
+    <div class="fodun-payment-layout">
+        <section class="fodun-payment-summary">
+            <div class="fodun-card-title">Resumen de la Reserva</div>
+            <div class="fodun-payment-amount">
+                <span>Total a pagar</span>
+                <strong>@Model.ValorTotal.ToString("C")</strong>
+            </div>
+
+            <table class="fodun-table fodun-table-compact">
+                <tbody>
+                    <tr><th>Reserva</th><td>#@Model.ReservaId</td></tr>
+                    <tr><th>Sede</th><td>@Model.Sitio</td></tr>
+                    <tr><th>Fecha Llegada</th><td>@Model.FechaIngreso.ToString("dd-MM-yyyy")</td></tr>
+                    <tr><th>Fecha Salida</th><td>@Model.FechaSalida.ToString("dd-MM-yyyy")</td></tr>
+                    <tr><th>Personas</th><td>@Model.NumeroPersonas</td></tr>
+                    <tr><th>Habitaciones</th><td>@Model.NumeroHabitaciones</td></tr>
+                    <tr>
+                        <th>Estado</th>
+                        <td>
+                            @if (string.Equals(Model.EstadoPago, "Pagado", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="status-pill ok">Pagado</span>
+                            }
+                            else if (string.Equals(Model.EstadoPago, "Fallido", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="status-pill status-pill-error">Fallido</span>
+                            }
+                            else if (string.Equals(Model.EstadoPago, "Anulado", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="status-pill status-pill-muted">Anulado</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill status-pill-pending">Pendiente</span>
+                            }
+                        </td>
+                    </tr>
+                    @if (!string.IsNullOrWhiteSpace(Model.ReferenciaPago))
+                    {
+                        <tr><th>Referencia actual</th><td class="small">@Model.ReferenciaPago</td></tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ObservacionPago))
+            {
+                <div class="fodun-payment-note">
+                    <strong>Ultimo estado registrado:</strong>
+                    <span>@Model.ObservacionPago</span>
+                </div>
+            }
+        </section>
+
+        <section class="fodun-payment-actions">
+            <div class="fodun-card-title">@(usaWompi ? Model.NombrePasarela : "Pasarela Simulada")</div>
+            <div class="fodun-payment-callout">
+                <strong>@Model.MensajePasarela</strong>
+                @if (usaWompi)
+                {
+                    <span>Se abrira en una pestaña nueva para que esta pagina quede disponible mientras validas el resultado.</span>
+                }
+            </div>
+
+            @if (usaWompi)
+            {
+                <ol class="fodun-payment-steps">
+                    <li>Haz clic en <strong>Ir a Wompi</strong>.</li>
+                    <li>Completa o intenta completar el pago en la nueva pestaña.</li>
+                    <li>Si Wompi no regresa solo al sistema, copia el <strong>numero de transaccion</strong> que ves al final y vuelvelo a pegar aqui.</li>
+                </ol>
+            }
+
+            <form asp-action="ProcesarPago" method="post" class="fodun-payment-form" id="formPagoPrincipal">
+                @Html.AntiForgeryToken()
+                <input asp-for="ReservaId" type="hidden" />
+                <input asp-for="Sitio" type="hidden" />
+                <input asp-for="FechaIngreso" type="hidden" />
+                <input asp-for="FechaSalida" type="hidden" />
+                <input asp-for="NumeroPersonas" type="hidden" />
+                <input asp-for="NumeroHabitaciones" type="hidden" />
+                <input asp-for="ValorTotal" type="hidden" />
+                <input asp-for="EstadoPago" type="hidden" />
+                <input asp-for="UsaPasarelaExterna" type="hidden" />
+                <input asp-for="NombrePasarela" type="hidden" />
+                <input asp-for="MensajePasarela" type="hidden" />
+                <input asp-for="ReferenciaPago" type="hidden" />
+                <input asp-for="ObservacionPago" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="MetodoPago" class="form-label">Metodo de pago</label>
+                    <select asp-for="MetodoPago" class="form-select">
+                        <option value="PSE">PSE</option>
+                        <option value="TarjetaCredito">Tarjeta de credito</option>
+                        <option value="TarjetaDebito">Tarjeta debito</option>
+                        <option value="Consignacion">Consignacion / transferencia</option>
+                        <option value="Nequi">Nequi</option>
+                    </select>
+                    <span asp-validation-for="MetodoPago" class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="ConfirmarPago" class="form-check-input" id="confirmarPagoCheckbox" />
+                    <label asp-for="ConfirmarPago" class="form-check-label">
+                        @(usaWompi ? "Confirmo que voy a continuar con el pago en Wompi Sandbox." : "Acepto continuar con el pago simulado.")
+                    </label>
+                    <span asp-validation-for="ConfirmarPago" class="text-danger d-block"></span>
+                </div>
+
+                <div class="fodun-payment-button-row">
+                    <button type="@(usaWompi ? "button" : "submit")"
+                            id="btnIrWompi"
+                            name="Operacion"
+                            value="Aprobar"
+                            class="fodun-btn fodun-btn-pay"
+                            @(usaWompi ? "disabled" : null)>
+                        @(usaWompi ? "Ir a Wompi" : "Confirmar Pago Simulado")
+                    </button>
+                    @if (!usaWompi)
+                    {
+                        <button type="submit" name="Operacion" value="Fallar" class="btn btn-outline-danger">Simular Falla</button>
+                    }
+                </div>
+            </form>
+
+            @if (usaWompi && !string.Equals(Model.EstadoPago, "Pagado", StringComparison.OrdinalIgnoreCase))
+            {
+                <form asp-action="VerificarPagoWompi" method="post" class="fodun-payment-form fodun-payment-verify">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="ReservaId" type="hidden" />
+                    <input asp-for="UsaPasarelaExterna" type="hidden" />
+                    <div class="mb-2">
+                        <label asp-for="TransaccionWompiId" class="form-label">Numero de transaccion Wompi</label>
+                        <input asp-for="TransaccionWompiId" class="form-control" placeholder="Ej: 12098509-1779407568-49125" />
+                        <span asp-validation-for="TransaccionWompiId" class="text-danger"></span>
+                    </div>
+                    <div class="small text-muted mb-3">
+                        Usalo cuando Wompi no te devuelva automaticamente al sitio. Copia el numero de transaccion que aparece en la pantalla final del checkout.
+                    </div>
+                    <button type="submit" class="btn btn-outline-secondary">Ya pague o termine en Wompi, verificar estado</button>
+                </form>
+            }
+
+            <div class="fodun-payment-links">
+                <a asp-action="MisReservas" class="modern-back">Volver a Mis Reservas</a>
+                @if (string.Equals(Model.EstadoPago, "Pagado", StringComparison.OrdinalIgnoreCase))
+                {
+                    <a asp-action="Comprobante" asp-route-id="@Model.ReservaId" class="modern-back">Ver comprobante</a>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const usaPasarelaExterna = @(usaWompi ? "true" : "false");
+            const formPago = document.getElementById('formPagoPrincipal');
+            const confirmarPago = document.getElementById('confirmarPagoCheckbox');
+            const btnIrWompi = document.getElementById('btnIrWompi');
+            let enviando = false;
+            let wompiWindow = null;
+
+            if (!usaPasarelaExterna || !formPago || !confirmarPago || !btnIrWompi) {
+                return;
+            }
+
+            const syncBotonPago = () => {
+                btnIrWompi.disabled = !confirmarPago.checked;
+                btnIrWompi.classList.toggle('is-ready', confirmarPago.checked);
+            };
+
+            confirmarPago.addEventListener('change', syncBotonPago);
+
+            btnIrWompi.addEventListener('click', () => {
+                if (!confirmarPago.checked) {
+                    confirmarPago.focus();
+                    syncBotonPago();
+                    return;
+                }
+
+                if (enviando) {
+                    return;
+                }
+
+                enviando = true;
+                btnIrWompi.disabled = true;
+                btnIrWompi.classList.add('is-busy');
+                const textoOriginal = btnIrWompi.textContent;
+                btnIrWompi.textContent = 'Abriendo Wompi...';
+
+                const formData = new FormData(formPago);
+                fetch('@Url.Action("AbrirWompi", "Reservas")', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                })
+                .then(async (response) => {
+                    const contentType = response.headers.get('content-type') || '';
+                    if (!contentType.includes('application/json')) {
+                        const raw = await response.text();
+                        throw new Error(`Respuesta inesperada del servidor: ${raw.slice(0, 120)}`);
+                    }
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        throw new Error(data?.error || 'No fue posible generar el link de pago.');
+                    }
+
+                    if (!data?.requiereRedireccion || !data?.urlRedireccion) {
+                        throw new Error('La respuesta del servidor no incluyo una URL de Wompi.');
+                    }
+
+                    if (wompiWindow && !wompiWindow.closed) {
+                        wompiWindow.location.href = data.urlRedireccion;
+                        wompiWindow.focus();
+                    } else {
+                        wompiWindow = window.open(data.urlRedireccion, 'wompiCheckoutWindow');
+                    }
+                    if (!wompiWindow) {
+                        window.location.href = data.urlRedireccion;
+                        return;
+                    }
+
+                    wompiWindow.focus();
+                    btnIrWompi.textContent = textoOriginal;
+                    btnIrWompi.classList.remove('is-busy');
+                    enviando = false;
+                    syncBotonPago();
+                })
+                .catch((error) => {
+                    console.error(error);
+                    btnIrWompi.textContent = textoOriginal;
+                    btnIrWompi.classList.remove('is-busy');
+                    enviando = false;
+                    syncBotonPago();
+                    alert(error?.message || 'No fue posible abrir Wompi. Intenta de nuevo.');
+                });
+            });
+
+            syncBotonPago();
+        })();
+    </script>
+}

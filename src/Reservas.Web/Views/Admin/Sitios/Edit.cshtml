@@ -1,0 +1,31 @@
+@model Reservas.Domain.Entities.Sitio
+@{
+    ViewData["Title"] = "Editar sitio";
+}
+
+<h1 class="fodun-title">Editar sitio</h1>
+<div class="fodun-panel">
+    <form asp-action="Edit" method="post" class="fodun-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="SitioId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <label asp-for="Ciudad"></label>
+        <input asp-for="Ciudad" class="form-control" />
+        <label asp-for="TipoSitio"></label>
+        <select asp-for="TipoSitio" class="form-select">
+            <option value="SedeRecreativa">Sede recreativa</option>
+            <option value="Apartamento">Apartamento</option>
+        </select>
+        <div class="form-check mt-2">
+            <input asp-for="Activo" class="form-check-input" />
+            <label asp-for="Activo" class="form-check-label"></label>
+        </div>
+        <button class="fodun-btn mt-3" type="submit">Guardar</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

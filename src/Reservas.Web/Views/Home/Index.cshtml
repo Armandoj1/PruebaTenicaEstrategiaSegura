@@ -1,0 +1,65 @@
+﻿@model IReadOnlyList<Reservas.Domain.Entities.Sitio>
+@{
+    ViewData["Title"] = "Sedes Recreativas";
+    var totalSedes = Model.Count(x => x.TipoSitio == "SedeRecreativa");
+    var totalApartamentos = Model.Count(x => x.TipoSitio == "Apartamento");
+}
+
+<h1 class="fodun-title">Sedes Recreativas y Apartamentos</h1>
+
+<div class="fodun-tab-strip">
+    <div class="fodun-tab active">Sedes Recreativas y Apartamentos</div>
+    <div class="fodun-tab">Seleccione sus Fechas</div>
+</div>
+
+<section class="fodun-home-hero">
+    <div class="fodun-home-copy">
+        <span class="fodun-section-tag">Portal de reservas</span>
+        <h2>Selecciona una sede, revisa disponibilidad y continúa al flujo de reserva.</h2>
+        <p>El sistema concentra sedes recreativas y apartamentos en un mismo punto, con cálculo tarifario y control de disponibilidad por fechas.</p>
+    </div>
+    <div class="fodun-kpi-strip">
+        <div class="fodun-kpi-card">
+            <strong>@Model.Count</strong>
+            <span>Opciones activas</span>
+        </div>
+        <div class="fodun-kpi-card">
+            <strong>@totalSedes</strong>
+            <span>Sedes recreativas</span>
+        </div>
+        <div class="fodun-kpi-card">
+            <strong>@totalApartamentos</strong>
+            <span>Apartamentos</span>
+        </div>
+    </div>
+</section>
+
+<div class="fodun-panel fodun-home-table">
+    <div class="fodun-table-wrap">
+        <table class="fodun-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Nombre</th>
+                    <th>Descripcion</th>
+                    <th>Tipo</th>
+                    <th>Ubicacion</th>
+                    <th>Seleccionar</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td><img class="thumb" loading="lazy" src="~/img/sede-thumb.svg" alt="@s.Nombre" /></td>
+                    <td>@s.Nombre</td>
+                    <td>@(s.TipoSitio == "Apartamento" ? "Unidad de apartamento para hospedaje." : "Sede recreativa con alojamientos disponibles.")</td>
+                    <td>@s.TipoSitio</td>
+                    <td>@s.Ciudad</td>
+                    <td><a class="fodun-btn" asp-controller="Reservas" asp-action="Index" asp-route-sitioId="@s.SitioId">Seleccionar</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

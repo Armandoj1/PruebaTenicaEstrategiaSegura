@@ -1,0 +1,39 @@
+@model Reservas.Domain.Entities.Tarifa
+@{
+    ViewData["Title"] = "Nueva Tarifa";
+}
+
+<h1 class="fodun-title">Nueva Tarifa</h1>
+<div class="fodun-panel">
+    <form asp-action="Create" method="post" class="fodun-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <label asp-for="SitioId">Sitio</label>
+        <select asp-for="SitioId" asp-items="ViewBag.Sitios" class="form-select"></select>
+
+        <label asp-for="TemporadaId">Temporada</label>
+        <select asp-for="TemporadaId" asp-items="ViewBag.Temporadas" class="form-select"></select>
+
+        <label asp-for="TipoAlojamientoId">Tipo de Alojamiento</label>
+        <select asp-for="TipoAlojamientoId" asp-items="ViewBag.TiposAlojamiento" class="form-select"></select>
+
+        <label asp-for="PersonasMin"></label>
+        <input asp-for="PersonasMin" type="number" min="1" class="form-control" />
+
+        <label asp-for="PersonasMax"></label>
+        <input asp-for="PersonasMax" type="number" min="1" class="form-control" />
+
+        <label asp-for="ValorNoche"></label>
+        <input asp-for="ValorNoche" type="number" step="0.01" min="0" class="form-control" />
+
+        <div class="mt-3 d-flex gap-2">
+            <button class="fodun-btn" type="submit">Guardar</button>
+            <a class="fodun-btn" asp-action="Index">Volver</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

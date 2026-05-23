@@ -1,0 +1,189 @@
+@model Reservas.Web.ViewModels.Auth.RegisterViewModel
+@{
+    ViewData["Title"] = "Registro";
+    var recaptchaSiteKey = (string?)ViewBag.RecaptchaSiteKey;
+}
+
+<div class="modern-auth-shell">
+    <div class="modern-auth-card">
+        <div class="modern-logo">FODUN</div>
+        <div class="modern-sep"><span>Registro de Usuario</span></div>
+        <div class="modern-auth-intro">
+            <span class="fodun-section-tag">Alta de usuario</span>
+            <p>Completa tu registro con el canal que ya exista en FODUN. La cuenta se crea inactiva y luego se habilita mediante codigo de activacion.</p>
+        </div>
+
+        <form asp-action="Register" method="post" class="modern-auth-form" id="registerForm" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="fodun-form-section">
+                <div class="fodun-form-section-title">Canal de validacion</div>
+                <label>Registrarse con <span class="req">*</span></label>
+                <div class="inline-radio">
+                    <label><input type="radio" name="CanalRegistro" value="email" id="canalEmail" /> Email</label>
+                    <label><input type="radio" name="CanalRegistro" value="celular" id="canalCelular" /> Celular</label>
+                </div>
+                <span asp-validation-for="CanalRegistro" class="text-danger"></span>
+
+                <div id="emailGroup" style="display:none;">
+                    <label asp-for="Email">Email [Registrado en FODUN] <span class="req">*</span></label>
+                    <input asp-for="Email" id="emailInput" placeholder="Correo" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div id="celGroup" style="display:none;">
+                    <label asp-for="Celular">Celular [Registrado en FODUN] <span class="req">*</span></label>
+                    <input asp-for="Celular" id="celInput" placeholder="No. Celular" inputmode="numeric" pattern="[0-9]*" maxlength="10" />
+                    <span asp-validation-for="Celular" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="fodun-form-section">
+                <div class="fodun-form-section-title">Datos de acceso</div>
+                <label asp-for="NumeroDocumento">Identificacion <span class="req">*</span></label>
+                <input asp-for="NumeroDocumento" id="docInput" placeholder="Su Identificacion" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" required />
+                <span asp-validation-for="NumeroDocumento" class="text-danger"></span>
+
+                <label asp-for="Password">Contrasena <span class="req">*</span></label>
+                <div class="password-row">
+                    <input asp-for="Password" id="passInput" placeholder="Contrasena" inputmode="numeric" pattern="[0-9]*" minlength="4" required />
+                    <button type="button" class="toggle-pass" data-target="passInput">Ver</button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+
+                <label asp-for="ConfirmPassword">Confirmar contrasena <span class="req">*</span></label>
+                <div class="password-row">
+                    <input asp-for="ConfirmPassword" id="confirmPassInput" placeholder="Confirmar Contrasena" inputmode="numeric" pattern="[0-9]*" minlength="4" required />
+                    <button type="button" class="toggle-pass" data-target="confirmPassInput">Ver</button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div class="fodun-form-section">
+                <div class="fodun-form-section-title">Titular de la cuenta</div>
+                <label asp-for="NombreCompleto">Nombre Completo <span class="req">*</span></label>
+                <input asp-for="NombreCompleto" placeholder="Nombre Completo" required />
+                <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(recaptchaSiteKey))
+            {
+                <div class="captcha-wrap">
+                    <div class="g-recaptcha" data-sitekey="@recaptchaSiteKey" data-callback="onRecaptchaOk" data-expired-callback="onRecaptchaExpired"></div>
+                </div>
+            }
+            else
+            {
+                <div class="captcha-note">CAPTCHA desactivado: configura <code>Recaptcha:SiteKey</code> y <code>Recaptcha:SecretKey</code>.</div>
+            }
+
+            <button class="modern-primary" type="submit" id="btnRegister" @(string.IsNullOrWhiteSpace(recaptchaSiteKey) ? "" : "disabled")>Registrarme</button>
+            <div class="modern-auth-links">
+                <a asp-controller="Auth" asp-action="Login" class="modern-back">Volver</a>
+                <a asp-controller="Auth" asp-action="ActivateAccount" class="modern-back">Ya tengo codigo</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (!string.IsNullOrWhiteSpace(recaptchaSiteKey))
+    {
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    }
+    <script>
+      (() => {
+        const btnRegister = document.getElementById('btnRegister');
+        const hasRecaptcha = @(!string.IsNullOrWhiteSpace(recaptchaSiteKey) ? "true" : "false");
+        window.onRecaptchaOk = function() {
+          if (btnRegister) btnRegister.disabled = false;
+        };
+        window.onRecaptchaExpired = function() {
+          if (btnRegister) btnRegister.disabled = true;
+        };
+
+        const canalEmail = document.getElementById('canalEmail');
+        const canalCelular = document.getElementById('canalCelular');
+        const emailGroup = document.getElementById('emailGroup');
+        const celGroup = document.getElementById('celGroup');
+        const emailInput = document.getElementById('emailInput');
+        const celInput = document.getElementById('celInput');
+        const docInput = document.getElementById('docInput');
+        const passInput = document.getElementById('passInput');
+        const confirmPassInput = document.getElementById('confirmPassInput');
+
+        const digitFields = [celInput, docInput, passInput, confirmPassInput].filter(Boolean);
+
+        function sanitizeDigits(el) {
+          const max = Number(el.getAttribute('maxlength') || '0');
+          let value = (el.value || '').replace(/\D/g, '');
+          if (max > 0) value = value.slice(0, max);
+          el.value = value;
+        }
+
+        function blockNonDigitKey(e) {
+          const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+          if (allowed.includes(e.key)) return;
+          if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+        }
+
+        function blockNonDigitPaste(e) {
+          const text = (e.clipboardData || window.clipboardData).getData('text');
+          if (/\D/.test(text)) {
+            e.preventDefault();
+            const cleaned = text.replace(/\D/g, '');
+            const target = e.target;
+            const start = target.selectionStart ?? target.value.length;
+            const end = target.selectionEnd ?? target.value.length;
+            target.value = target.value.slice(0, start) + cleaned + target.value.slice(end);
+            target.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+
+        digitFields.forEach((el) => {
+          el.addEventListener('input', () => sanitizeDigits(el));
+          el.addEventListener('keydown', blockNonDigitKey);
+          el.addEventListener('paste', blockNonDigitPaste);
+        });
+
+        function applyMode() {
+          const hasSelection = canalEmail.checked || canalCelular.checked;
+          const isEmail = canalEmail.checked;
+
+          emailGroup.style.display = hasSelection && isEmail ? 'block' : 'none';
+          celGroup.style.display = hasSelection && !isEmail ? 'block' : 'none';
+
+          emailInput.disabled = !hasSelection || !isEmail;
+          emailInput.required = hasSelection && isEmail;
+          if (!hasSelection || !isEmail) emailInput.value = '';
+
+          celInput.disabled = !hasSelection || isEmail;
+          celInput.required = hasSelection && !isEmail;
+          if (!hasSelection || isEmail) celInput.value = '';
+        }
+
+        canalEmail.checked = false;
+        canalCelular.checked = false;
+
+        canalEmail.addEventListener('change', applyMode);
+        canalCelular.addEventListener('change', applyMode);
+        window.addEventListener('pageshow', applyMode);
+
+        document.querySelectorAll('.toggle-pass').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Ocultar' : 'Ver';
+          });
+        });
+
+        applyMode();
+        if (!hasRecaptcha && btnRegister) btnRegister.disabled = false;
+      })();
+    </script>
+}

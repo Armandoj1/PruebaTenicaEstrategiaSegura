@@ -1,0 +1,163 @@
+@model Reservas.Web.ViewModels.Perfil.PerfilViewModel
+@{
+    ViewData["Title"] = "Actualizar Datos";
+}
+
+<h1 class="fodun-title">Actualizar Datos</h1>
+<div class="fodun-tab-strip">
+    <div class="fodun-tab active">Mis Datos</div>
+</div>
+
+<div class="fodun-panel">
+    @if (TempData["ok"] is not null)
+    {
+        <div class="alert alert-success">@TempData["ok"]</div>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <form asp-action="Index" method="post" class="row g-3" autocomplete="off">
+        @Html.AntiForgeryToken()
+
+        <div class="col-md-6">
+            <label asp-for="NumeroDocumento" class="form-label"></label>
+            <input asp-for="NumeroDocumento" class="form-control" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" required />
+            <span asp-validation-for="NumeroDocumento" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="NombreCompleto" class="form-label"></label>
+            <input asp-for="NombreCompleto" class="form-control" maxlength="120" required />
+            <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Celular" class="form-label"></label>
+            <input asp-for="Celular" class="form-control" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" />
+            <span asp-validation-for="Celular" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="fodun-btn">Guardar cambios</button>
+        </div>
+    </form>
+</div>
+
+<div class="fodun-panel mt-3">
+    <h2 class="h5">Resumen de mis reservas</h2>
+    <p class="mb-1"><strong>Total reservas:</strong> @Model.TotalReservas</p>
+    <p class="mb-1"><strong>Ultima reserva:</strong> @(Model.UltimaReserva.HasValue ? Model.UltimaReserva.Value.ToString("dd-MM-yyyy HH:mm") : "Sin reservas")</p>
+    <p class="mb-0"><strong>Total acumulado:</strong> @Model.TotalGastado.ToString("C")</p>
+</div>
+
+<div class="fodun-panel mt-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="h5 mb-0">Detalle de mis reservas</h2>
+        <a asp-controller="Reservas" asp-action="MisReservas" class="modern-back">Ver modulo completo</a>
+    </div>
+
+    @if (Model.Reservas.Count == 0)
+    {
+        <div class="fodun-empty-state mt-3">Aun no tienes reservas registradas.</div>
+    }
+    else
+    {
+        <div class="fodun-table-wrap mt-3">
+            <table class="fodun-table">
+                <thead>
+                    <tr>
+                        <th>Reserva</th>
+                        <th>Sede</th>
+                        <th>Ingreso</th>
+                        <th>Salida</th>
+                        <th>Valor</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model.Reservas)
+                {
+                    <tr>
+                        <td>#@r.ReservaId</td>
+                        <td>@r.Sitio</td>
+                        <td>@r.FechaIngreso.ToString("dd-MM-yyyy")</td>
+                        <td>@r.FechaSalida.ToString("dd-MM-yyyy")</td>
+                        <td>@r.ValorTotal.ToString("C")</td>
+                        <td>
+                            @if (string.Equals(r.EstadoPago, "Pagado", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="status-pill ok">PAGADO</span>
+                            }
+                            else if (string.Equals(r.EstadoPago, "Fallido", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="status-pill status-pill-error">FALLIDO</span>
+                            }
+                            else if (string.Equals(r.EstadoPago, "Anulado", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="status-pill status-pill-muted">ANULADO</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill status-pill-pending">PENDIENTE</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2 flex-wrap">
+                                @if (string.Equals(r.EstadoPago, "Pagado", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <button type="button"
+                                            class="fodun-btn fodun-btn-action"
+                                            onclick="window.location.href='@Url.Action("Comprobante", "Reservas", new { id = r.ReservaId })'">
+                                        Comprobante
+                                    </button>
+                                }
+                                else if (string.Equals(r.EstadoPago, "Anulado", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="text-muted small">Reserva cerrada</span>
+                                }
+                                else
+                                {
+                                    <button type="button"
+                                            class="fodun-btn fodun-btn-action"
+                                            onclick="window.location.href='@Url.Action("Pagar", "Reservas", new { id = r.ReservaId })'">
+                                        @(string.Equals(r.EstadoPago, "Fallido", StringComparison.OrdinalIgnoreCase) ? "Reintentar" : "Pagar")
+                                    </button>
+                                    <form asp-controller="Reservas" asp-action="Anular" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.ReservaId" />
+                                        <button type="submit" class="btn btn-outline-danger">Liberar</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+      (() => {
+        const digitInputs = document.querySelectorAll('input[inputmode="numeric"]');
+        digitInputs.forEach((el) => {
+          el.addEventListener('input', () => {
+            const max = Number(el.getAttribute('maxlength') || '0');
+            let value = (el.value || '').replace(/\D/g, '');
+            if (max > 0) value = value.slice(0, max);
+            el.value = value;
+          });
+        });
+      })();
+    </script>
+}

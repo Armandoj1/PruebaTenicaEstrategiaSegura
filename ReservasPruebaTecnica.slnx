@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reservas.Application/Reservas.Application.csproj" />
+    <Project Path="src/Reservas.Domain/Reservas.Domain.csproj" />
+    <Project Path="src/Reservas.Infrastructure/Reservas.Infrastructure.csproj" />
+    <Project Path="src/Reservas.Web/Reservas.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Reservas.Tests/Reservas.Tests.csproj" />
+  </Folder>
+</Solution>

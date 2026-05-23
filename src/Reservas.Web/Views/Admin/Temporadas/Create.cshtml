@@ -1,0 +1,25 @@
+@model Reservas.Domain.Entities.Temporada
+@{
+    ViewData["Title"] = "Nueva temporada";
+}
+
+<h1 class="fodun-title">Nueva temporada</h1>
+<div class="fodun-panel">
+    <form asp-action="Create" method="post" class="fodun-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <label asp-for="FechaInicio"></label>
+        <input asp-for="FechaInicio" type="date" class="form-control" />
+        <label asp-for="FechaFin"></label>
+        <input asp-for="FechaFin" type="date" class="form-control" />
+        <label asp-for="Multiplicador"></label>
+        <input asp-for="Multiplicador" type="number" step="0.01" class="form-control" />
+        <button class="fodun-btn mt-3" type="submit">Guardar</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

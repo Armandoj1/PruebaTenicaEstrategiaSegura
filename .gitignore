@@ -1,0 +1,19 @@
+# Build and IDE
+.vs/
+.tempbuild/
+artifacts/
+**/bin/
+**/obj/
+
+# User-specific config and secrets
+secrets.json
+*.user
+*.suo
+
+# Generated documents
+docs/*.docx
+docs/*.pdf
+
+# OS files
+.DS_Store
+Thumbs.db
